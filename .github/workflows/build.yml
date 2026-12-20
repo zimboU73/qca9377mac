@@ -1,0 +1,25 @@
+name: Build QCA9377 Kext (Monterey)
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Clone Ath10kMac
+        run: git clone https://github.com/jonasw8/Ath10kMac.git .
+
+      - name: Set Monterey Minimum Version
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion 12.0" Ath10kMac.kext/Contents/Info.plist || true
+
+      - name: Build x86_64 Kext
+        run: make clean && make kext
+
+      - name: Upload Compiled Kext
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ath10kMac-QCA9377-Monterey
+          path: build/out/Ath10kMac.kext
